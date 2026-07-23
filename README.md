@@ -1,6 +1,6 @@
 # ASREPCheck
 
-ASREPCheck is a tool created to verify whether an account in a domain is eligible for AS-REP roasting in a stealthy way. It does this by interacting with the LDAP service on port 389, which generally shouldn't raise too much suspicion as oppose to actively performing an AS-REP roast with impacket's GetNPUsers. This tool provides a step in the middle so that enumerating user's on which AS-REP roasting is applicable will only be shown.
+ASREPCheck is a tool created to verify whether an account in a domain is eligible for AS-REP roasting. It does this by interacting with the LDAP service on port 389, which generally shouldn't raise too much suspicion as oppose to actively performing an AS-REP roast with impacket's GetNPUsers. This tool provides a step in the middle so that enumerating user's on which AS-REP roasting is applicable will only be shown.
 
 ## Prerequisites
 For this to work, a couple of things are required:
@@ -25,5 +25,5 @@ go mod tidy
 ```
 **Run ASREPCheck**
 ```shell
-go run main.go -dc 10.10.10.10
+go run main.go -dc 10.10.10.10 -all
 ```
