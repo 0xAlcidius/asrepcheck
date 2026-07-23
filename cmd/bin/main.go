@@ -1,0 +1,39 @@
+package main
+
+import (
+	"flag"
+	"fmt"
+	"os"
+
+	"github.com/0xalcidius/asrepcheck/internal/auth"
+	"github.com/0xalcidius/asrepcheck/internal/query"
+)
+
+func main() {
+	dc := flag.String("dc", "", "domain controller IP or hostname (required)")
+	port := flag.Int("port", 389, "LDAP port (default 389)")
+	domain := flag.String("d", "", "AD domain for NTLM bind (optional; pulled from challenge if empty)")
+	baseDN := flag.String("b", "", "base DN (auto-detected from RootDSE if empty)")
+	flag.Parse()
+
+	if *dc == "" {
+		fmt.Fprintln(os.Stderr, "error: -dc is required")
+		flag.Usage()
+		os.Exit(2)
+	}
+
+	url := fmt.Sprintf("ldap://%s:%d", *dc, *port)
+
+	conn := auth.Authenticate(url, domain)
+	defer conn.Close()
+
+	if *baseDN == "" {
+		bd, err := query.GetDN(conn, "defaultNamingContext")
+		if err != nil || bd == "" {
+			fmt.Fprintln(os.Stderr, "Could not read defaultNamingContext from DN: %v\n\tsupply it explicitly with -b \"DC=example,DC=local\"", err)
+			os.Exit(1)
+		}
+		*baseDN = bd
+		fmt.Printf("DN Found: %s\n", *baseDN)
+	}
+}
