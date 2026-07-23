@@ -13,7 +13,8 @@ func main() {
 	dc := flag.String("dc", "", "domain controller IP or hostname (required)")
 	port := flag.Int("port", 389, "LDAP port (default 389)")
 	domain := flag.String("d", "", "AD domain for NTLM bind (optional; pulled from challenge if empty)")
-	baseDN := flag.String("b", "", "base DN (auto-detected from RootDSE if empty)")
+	baseDN := flag.String("b", "", "base DN (auto-detected DN if empty)")
+	all := flag.Bool("all", false, "list all users found")
 	flag.Parse()
 
 	if *dc == "" {
@@ -36,4 +37,18 @@ func main() {
 		*baseDN = bd
 		fmt.Printf("DN Found: %s\n", *baseDN)
 	}
+	results := query.GetUsers(conn, baseDN)
+	if *all {
+		query.PrintAll(results)
+	}
+	roastables := query.GetRoastable(results)
+	if len(roastables) > 0 {
+		fmt.Println("\nAS-REP Roastable accounts:")
+		for _, user := range roastables {
+			fmt.Printf("%-20s\tUAC: 0x%06x\n", user.Name, user.UAC)
+		}
+	} else {
+		fmt.Println("No AS-REP Roastable accounts could be found.")
+	}
+	os.Exit(0)
 }
