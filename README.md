@@ -27,3 +27,7 @@ go mod tidy
 ```shell
 go run main.go -dc 10.10.10.10 -all
 ```
+
+## Notes
+
+This tool was made with the primary objective to learn more about ldap queries, authentication in LDAP and AS-REP Roasting.
