@@ -7,7 +7,7 @@ import (
 	"github.com/go-ldap/ldap/v3"
 )
 
-func Authenticate(url string, domain *string) *ldap.Conn {
+func Authenticate(url string, domain *string, user *string, pass *string) *ldap.Conn {
 	conn, err := ldap.DialURL(url)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "connection to %s failed\nerror: %v", url, err)
@@ -15,12 +15,17 @@ func Authenticate(url string, domain *string) *ldap.Conn {
 	}
 
 	var bindDesc string
-	_, err = conn.NTLMChallengeBind(&ldap.NTLMBindRequest{
-		Domain:             *domain,
-		AllowEmptyPassword: true,
-		Negotiator:         Negotiator{},
-	})
-	bindDesc = "NTLM null session"
+	if *user != "" && *pass != "" {
+		err = conn.NTLMBind(*domain, *user, *pass)
+		bindDesc = fmt.Sprintf("authenticated as %q", *user)
+	} else {
+		_, err = conn.NTLMChallengeBind(&ldap.NTLMBindRequest{
+			Domain:             *domain,
+			AllowEmptyPassword: true,
+			Negotiator:         Negotiator{},
+		})
+		bindDesc = "NTLM null session"
+	}
 
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "NTLM null session failed (%v); falling back to anonymous simple bind", err)

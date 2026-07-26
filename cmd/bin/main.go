@@ -11,10 +11,12 @@ import (
 
 func main() {
 	dc := flag.String("dc", "", "domain controller IP or hostname (required)")
-	port := flag.Int("port", 389, "LDAP port (default 389)")
+	port := flag.Int("port", 389, "LDAP port (optional; default 389)")
 	domain := flag.String("d", "", "AD domain for NTLM bind (optional; pulled from challenge if empty)")
-	baseDN := flag.String("b", "", "base DN (auto-detected DN if empty)")
-	all := flag.Bool("all", false, "list all users found")
+	baseDN := flag.String("b", "", "base DN (optional; auto-detected DN if empty)")
+	all := flag.Bool("all", false, "list all users found (optional)")
+	user := flag.String("u", "", "username (optional; anonymous login if empty)")
+	pass := flag.String("p", "", "password (optional; anonymous login if empty)")
 	flag.Parse()
 
 	if *dc == "" {
@@ -25,7 +27,8 @@ func main() {
 
 	url := fmt.Sprintf("ldap://%s:%d", *dc, *port)
 
-	conn := auth.Authenticate(url, domain)
+	conn := auth.Authenticate(url, domain, user, pass)
+
 	defer conn.Close()
 
 	if *baseDN == "" {
